@@ -37,10 +37,21 @@
 
     <!-- Game Screen -->
     <section id="game-screen" class="screen" aria-label="Game Window" hidden>
+      <!-- TOP SECTION -->
       <header class="game-hud">
         <div class="hud-left">
-          <span class="hud-title">Algorithm Maze</span>
-          <span id="hud-status" class="hud-pill">Canvas Active</span>
+          <span class="hud-title">ALGORITHM MAZE</span>
+          <span id="hud-level" class="hud-pill">Level 1</span>
+        </div>
+        <div class="hud-center">
+          <div class="hud-stat">
+            <span class="hud-stat-label">SCORE</span>
+            <span id="hud-score" class="hud-stat-value">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">TIME</span>
+            <span id="hud-timer" class="hud-stat-value">00:00</span>
+          </div>
         </div>
         <div class="hud-right">
           <button id="back-menu-btn" class="btn btn--secondary" type="button">
@@ -49,8 +60,87 @@
         </div>
       </header>
 
-      <div class="canvas-stage">
-        <canvas id="game-canvas" aria-label="Algorithm Maze Canvas"></canvas>
+      <!-- 3-COLUMN WORKSPACE (LEFT / CENTER / RIGHT) -->
+      <div class="game-workspace">
+        <!-- LEFT SECTION -->
+        <aside class="side-panel left-panel" aria-label="Algorithm Controls">
+          <div class="panel-block">
+            <h2 class="panel-heading">Available Commands</h2>
+            <div class="command-badges">
+              <span class="cmd-badge">UP</span>
+              <span class="cmd-badge">DOWN</span>
+              <span class="cmd-badge">LEFT</span>
+              <span class="cmd-badge">RIGHT</span>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2 class="panel-heading">Movement Instructions</h2>
+            <div class="dpad-grid">
+              <button class="btn btn--cmd dpad-up" data-cmd="UP" type="button">&#9650; UP</button>
+              <button class="btn btn--cmd dpad-left" data-cmd="LEFT" type="button">&#9664; LEFT</button>
+              <button class="btn btn--cmd dpad-right" data-cmd="RIGHT" type="button">RIGHT &#9654;</button>
+              <button class="btn btn--cmd dpad-down" data-cmd="DOWN" type="button">&#9660; DOWN</button>
+            </div>
+          </div>
+
+          <div class="panel-block panel-block--grow">
+            <div class="panel-heading-row">
+              <h2 class="panel-heading">Algorithm Queue</h2>
+              <button id="clear-queue-btn" class="btn-link" type="button">Clear</button>
+            </div>
+            <ol id="command-queue" class="command-queue" aria-label="Queued Commands">
+              <li class="queue-empty">Click movement buttons to build your algorithm.</li>
+            </ol>
+          </div>
+        </aside>
+
+        <!-- CENTER SECTION -->
+        <div class="canvas-stage">
+          <canvas id="game-canvas" aria-label="Algorithm Maze Canvas"></canvas>
+        </div>
+
+        <!-- RIGHT SECTION -->
+        <aside class="side-panel right-panel" aria-label="Level Information">
+          <div class="panel-block">
+            <h2 class="panel-heading">Current Objective</h2>
+            <p class="panel-text">
+              Guide the player from <strong class="text-start">Start (S)</strong> to the
+              <strong class="text-finish">Destination (F)</strong> using movement commands.
+            </p>
+          </div>
+
+          <div class="panel-block">
+            <h2 class="panel-heading">Game Instructions</h2>
+            <ul class="panel-list">
+              <li>Select movement commands in the left panel to build your path.</li>
+              <li>Avoid dead ends and navigate around horizontal &amp; vertical walls.</li>
+              <li>Reach the destination marker as fast as possible for a higher score.</li>
+            </ul>
+          </div>
+
+          <div class="panel-block">
+            <h2 class="panel-heading">Level Information</h2>
+            <dl class="info-list">
+              <div class="info-row">
+                <dt>Level</dt>
+                <dd id="info-level">1</dd>
+              </div>
+              <div class="info-row">
+                <dt>Grid Size</dt>
+                <dd id="info-grid">32 &times; 18</dd>
+              </div>
+              <div class="info-row">
+                <dt>Start</dt>
+                <dd>Top-Left (0, 0)</dd>
+              </div>
+              <div class="info-row">
+                <dt>Destination</dt>
+                <dd>Bottom-Right (31, 17)</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
       </div>
     </section>
   </div>

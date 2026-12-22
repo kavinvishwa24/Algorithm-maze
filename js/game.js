@@ -17,6 +17,7 @@ class Game {
     this.cols = this.logicalWidth / this.cellSize;
     this.rows = this.logicalHeight / this.cellSize;
     this.maze = new Maze(this.cols, this.rows, this.cellSize);
+    this.player = { col: this.maze.start.col, row: this.maze.start.row };
     this.width = this.logicalWidth;
     this.height = this.logicalHeight;
 
@@ -82,5 +83,21 @@ class Game {
   render(ctx) {
     ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
     this.maze.render(ctx);
+    this._renderPlayer(ctx);
+  }
+
+  _renderPlayer(ctx) {
+    const s = this.cellSize;
+    const cx = this.player.col * s + s / 2;
+    const cy = this.player.row * s + s / 2;
+    const radius = s * 0.28;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#f8fafc";
+    ctx.stroke();
   }
 }
