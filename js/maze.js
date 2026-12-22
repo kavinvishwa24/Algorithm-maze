@@ -1,0 +1,170 @@
+/**
+ * Procedural Maze Generator & Renderer (Phase 2).
+ * Uses randomized Depth-First Search (Recursive Backtracker) to produce
+ * horizontal/vertical walls, open pathways, dead ends, and multiple turns.
+ */
+class Maze {
+  constructor(cols, rows, cellSize) {
+    this.cols = cols;
+    this.rows = rows;
+    this.cellSize = cellSize;
+    this.start = { col: 0, row: 0 };
+    this.finish = { col: cols - 1, row: rows - 1 };
+    this.grid = [];
+    this.generate();
+  }
+
+  generate() {
+    this.grid = [];
+    for (let r = 0; r < this.rows; r++) {
+      const row = [];
+      for (let c = 0; c < this.cols; c++) {
+        row.push({
+          col: c,
+          row: r,
+          visited: false,
+          walls: { top: true, right: true, bottom: true, left: true },
+        });
+      }
+      this.grid.push(row);
+    }
+
+    const stack = [];
+    const startCell = this.grid[this.start.row][this.start.col];
+    startCell.visited = true;
+    stack.push(startCell);
+
+    while (stack.length > 0) {
+      const current = stack[stack.length - 1];
+      const next = this._getUnvisitedNeighbor(current);
+
+      if (next) {
+        next.visited = true;
+        this._removeWalls(current, next);
+        stack.push(next);
+      } else {
+        stack.pop();
+      }
+    }
+  }
+
+  _getUnvisitedNeighbor(cell) {
+    const neighbors = [];
+    const { col, row } = cell;
+
+    if (row > 0 && !this.grid[row - 1][col].visited) {
+      neighbors.push(this.grid[row - 1][col]);
+    }
+    if (col < this.cols - 1 && !this.grid[row][col + 1].visited) {
+      neighbors.push(this.grid[row][col + 1]);
+    }
+    if (row < this.rows - 1 && !this.grid[row + 1][col].visited) {
+      neighbors.push(this.grid[row + 1][col]);
+    }
+    if (col > 0 && !this.grid[row][col - 1].visited) {
+      neighbors.push(this.grid[row][col - 1]);
+    }
+
+    if (neighbors.length === 0) return null;
+    return neighbors[Math.floor(Math.random() * neighbors.length)];
+  }
+
+  _removeWalls(a, b) {
+    const dx = a.col - b.col;
+    const dy = a.row - b.row;
+
+    if (dx === 1) {
+      a.walls.left = false;
+      b.walls.right = false;
+    } else if (dx === -1) {
+      a.walls.right = false;
+      b.walls.left = false;
+    }
+
+    if (dy === 1) {
+      a.walls.top = false;
+      b.walls.bottom = false;
+    } else if (dy === -1) {
+      a.walls.bottom = false;
+      b.walls.top = false;
+    }
+  }
+
+  render(ctx) {
+    const s = this.cellSize;
+
+    // 1. Pathway floor fill
+    ctx.fillStyle = "#081020";
+    ctx.fillRect(0, 0, this.cols * s, this.rows * s);
+
+    // 2. Subtle cell grid for spatial clarity
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let c = 0; c <= this.cols; c++) {
+      ctx.moveTo(c * s + 0.5, 0);
+      ctx.lineTo(c * s + 0.5, this.rows * s);
+    }
+    for (let r = 0; r <= this.rows; r++) {
+      ctx.moveTo(0, r * s + 0.5);
+      ctx.lineTo(this.cols * s, r * s + 0.5);
+    }
+    ctx.stroke();
+
+    // 3. Clearly marked Start & Finish cells
+    this._drawMarker(ctx, this.start.col, this.start.row, "#22c55e", "S");
+    this._drawMarker(ctx, this.finish.col, this.finish.row, "#f59e0b", "F");
+
+    // 4. Crisp horizontal & vertical maze walls
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "square";
+    ctx.beginPath();
+
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        const cell = this.grid[r][c];
+        const x = c * s;
+        const y = r * s;
+
+        if (cell.walls.top) {
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + s, y);
+        }
+        if (cell.walls.right) {
+          ctx.moveTo(x + s, y);
+          ctx.lineTo(x + s, y + s);
+        }
+        if (cell.walls.bottom) {
+          ctx.moveTo(x, y + s);
+          ctx.lineTo(x + s, y + s);
+        }
+        if (cell.walls.left) {
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + s);
+        }
+      }
+    }
+    ctx.stroke();
+  }
+
+  _drawMarker(ctx, col, row, color, label) {
+    const s = this.cellSize;
+    const x = col * s;
+    const y = row * s;
+    const pad = 5;
+
+    ctx.fillStyle = color + "33";
+    ctx.fillRect(x + pad, y + pad, s - pad * 2, s - pad * 2);
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + pad, y + pad, s - pad * 2, s - pad * 2);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = '700 15px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, x + s / 2, y + s / 2 + 1);
+  }
+}

@@ -14,6 +14,9 @@ class Game {
     this.logicalWidth = 1280;
     this.logicalHeight = 720;
     this.cellSize = 40;
+    this.cols = this.logicalWidth / this.cellSize;
+    this.rows = this.logicalHeight / this.cellSize;
+    this.maze = new Maze(this.cols, this.rows, this.cellSize);
     this.width = this.logicalWidth;
     this.height = this.logicalHeight;
 
@@ -74,57 +77,10 @@ class Game {
   }
 
   /**
-   * Phase 2 hook: render maze grid, entities, and overlays.
+   * Phase 2: render procedural maze with walls, pathways, dead ends, start & finish.
    */
   render(ctx) {
     ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
-
-    // Consistent 40px grid spacing across the 1280x720 (32x18) logical canvas
-    const gridSize = this.cellSize;
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
-    ctx.lineWidth = 1;
-
-    ctx.beginPath();
-    for (let x = 0; x <= this.logicalWidth; x += gridSize) {
-      ctx.moveTo(x + 0.5, 0);
-      ctx.lineTo(x + 0.5, this.logicalHeight);
-    }
-    for (let y = 0; y <= this.logicalHeight; y += gridSize) {
-      ctx.moveTo(0, y + 0.5);
-      ctx.lineTo(this.logicalWidth, y + 0.5);
-    }
-    ctx.stroke();
-
-    // Outer maze boundary for clear visibility
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(1.5, 1.5, this.logicalWidth - 3, this.logicalHeight - 3);
-
-    // Animated center pulse to verify active render loop
-    const cx = this.logicalWidth / 2;
-    const cy = this.logicalHeight / 2;
-    const pulse = 22 + Math.sin(this.elapsedTime * 3) * 4;
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "#38bdf8";
-    ctx.stroke();
-
-    // Status text
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = "center";
-    ctx.fillText("HTML5 Canvas Ready (16:9)", cx, cy + 54);
-
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = '15px "Cascadia Code", Consolas, monospace';
-    ctx.fillText(
-      `Logical: ${this.logicalWidth}x${this.logicalHeight} | Grid: 32x18 (${gridSize}px)`,
-      cx,
-      cy + 80
-    );
+    this.maze.render(ctx);
   }
 }
