@@ -4,13 +4,15 @@
  * horizontal/vertical walls, open pathways, dead ends, and multiple turns.
  */
 class Maze {
-  constructor(cols, rows, cellSize) {
+  constructor(cols, rows, cellSize, options = {}) {
     this.cols = cols;
     this.rows = rows;
     this.cellSize = cellSize;
+    this.obstacleCount = options.obstacleCount || 0;
     this.start = { col: 0, row: 0 };
     this.finish = { col: cols - 1, row: rows - 1 };
     this.grid = [];
+    this.obstacles = [];
     this.generate();
   }
 
@@ -44,6 +46,26 @@ class Maze {
         stack.push(next);
       } else {
         stack.pop();
+      }
+    }
+
+    this._placeObstacles();
+  }
+
+  _placeObstacles() {
+    this.obstacles = [];
+    if (this.obstacleCount <= 0) return;
+
+    let attempts = 0;
+    while (this.obstacles.length < this.obstacleCount && attempts < 200) {
+      attempts++;
+      const col = Math.floor(Math.random() * this.cols);
+      const row = Math.floor(Math.random() * this.rows);
+      const isStart = col === this.start.col && row === this.start.row;
+      const isFinish = col === this.finish.col && row === this.finish.row;
+      const exists = this.obstacles.some((o) => o.col === col && o.row === row);
+      if (!isStart && !isFinish && !exists) {
+        this.obstacles.push({ col, row });
       }
     }
   }
@@ -124,7 +146,7 @@ class Maze {
     }
     ctx.stroke();
 
-    // 3. Clearly marked Start & Glowing Destination cells
+    // 3. Clearly marked Start, Finish & Level 2 Obstacles
     this._drawMarker(ctx, this.start.col, this.start.row, "#22c55e", "S", 0);
     const finishPulse = 0.5 + 0.5 * Math.sin(elapsedTime * 3.5);
     this._drawMarker(
@@ -135,6 +157,10 @@ class Maze {
       "F",
       finishPulse
     );
+
+    for (const obs of this.obstacles) {
+      this._drawMarker(ctx, obs.col, obs.row, "#ef4444", "X", 0);
+    }
 
     // 4. Neon glowing horizontal & vertical maze walls
     ctx.save();

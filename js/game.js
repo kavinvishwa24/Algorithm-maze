@@ -10,17 +10,24 @@ class Game {
     this.animationFrameId = null;
     this.lastTimestamp = 0;
     this.elapsedTime = 0;
-    // Fixed 16:9 logical coordinate space (32 x 18 cells at 40px each)
+    // Fixed 16:9 logical coordinate space
     this.logicalWidth = 1280;
     this.logicalHeight = 720;
-    this.cellSize = 40;
-    this.cols = this.logicalWidth / this.cellSize;
-    this.rows = this.logicalHeight / this.cellSize;
-    this.maze = new Maze(this.cols, this.rows, this.cellSize);
-    this.player = { col: this.maze.start.col, row: this.maze.start.row };
+    this.levelConfigs = {
+      1: {
+        cellSize: 80, // 16 x 9 wide pathways, simple maze, no moving geometry
+        obstacleCount: 0,
+      },
+      2: {
+        cellSize: 40, // 32 x 18 narrower pathways, additional obstacles
+        obstacleCount: 12,
+      },
+    };
+    this.currentLevel = 1;
     this.particles = this._createParticles(36);
     this.width = this.logicalWidth;
     this.height = this.logicalHeight;
+    this.loadLevel(1);
 
     this._handleResize = this.resize.bind(this);
     this._loop = this.loop.bind(this);
@@ -43,6 +50,20 @@ class Game {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
+  }
+
+  loadLevel(levelNumber) {
+    const config = this.levelConfigs[levelNumber] || this.levelConfigs[1];
+    this.currentLevel = levelNumber;
+    this.cellSize = config.cellSize;
+    this.cols = this.logicalWidth / this.cellSize;
+    this.rows = this.logicalHeight / this.cellSize;
+    this.maze = new Maze(this.cols, this.rows, this.cellSize, {
+      obstacleCount: config.obstacleCount,
+    });
+    this.player = { col: this.maze.start.col, row: this.maze.start.row };
+    this.elapsedTime = 0;
+    this.render(this.ctx);
   }
 
   reset() {

@@ -9,6 +9,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const pauseBtn = document.getElementById("pause-btn");
   const restartBtn = document.getElementById("restart-btn");
   const backBtn = document.getElementById("back-menu-btn");
+  const switchLevelBtn = document.getElementById("switch-level-btn");
+  const hudLevelEl = document.getElementById("hud-level");
+  const infoLevelEl = document.getElementById("info-level");
+  const infoGridEl = document.getElementById("info-grid");
   const canvas = document.getElementById("game-canvas");
   const timerEl = document.getElementById("hud-timer");
   const queueEl = document.getElementById("command-queue");
@@ -132,9 +136,31 @@ document.addEventListener("DOMContentLoaded", () => {
     renderQueue();
   });
 
+  function updateLevelUI(level) {
+    hudLevelEl.textContent = `Level ${level}`;
+    infoLevelEl.textContent = String(level);
+    infoGridEl.textContent = `${game.cols} × ${game.rows}`;
+    switchLevelBtn.textContent =
+      level === 1 ? "Switch to Level 2" : "Switch to Level 1";
+  }
+
+  function switchLevel() {
+    const nextLevel = game.currentLevel === 1 ? 2 : 1;
+    isPaused = false;
+    pauseBtn.textContent = "Pause";
+    commandQueue.length = 0;
+    renderQueue();
+    game.loadLevel(nextLevel);
+    updateLevelUI(nextLevel);
+    game.start();
+    startTimer(true);
+  }
+
   startBtn.addEventListener("click", showGame);
   startLevelBtn.addEventListener("click", startLevel);
   pauseBtn.addEventListener("click", togglePause);
   restartBtn.addEventListener("click", restartLevel);
+  switchLevelBtn.addEventListener("click", switchLevel);
   backBtn.addEventListener("click", showMenu);
+  updateLevelUI(1);
 });
