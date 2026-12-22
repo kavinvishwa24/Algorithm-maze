@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algorithm Maze</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Main Menu Screen -->
+    <main id="main-menu" class="screen screen--active" aria-label="Main Menu">
+      <div class="menu-backdrop" aria-hidden="true"></div>
+      <section class="menu-card">
+        <div class="menu-badge">PHASE 1 &bull; FOUNDATION</div>
+        <h1 class="menu-title">Algorithm Maze</h1>
+        <p class="menu-subtitle">
+          Navigate procedural labyrinths, visualize pathfinding algorithms, and race against the clock.
+        </p>
+
+        <div class="menu-actions">
+          <button id="start-game-btn" class="btn btn--primary" type="button">
+            Start Game
+          </button>
+        </div>
+
+        <footer class="menu-footer">
+          <span>HTML5 Canvas Engine</span>
+          <span>&bull;</span>
+          <span>Ready for Phase 2</span>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Game Screen -->
+    <section id="game-screen" class="screen" aria-label="Game Window" hidden>
+      <header class="game-hud">
+        <div class="hud-left">
+          <span class="hud-title">Algorithm Maze</span>
+          <span id="hud-status" class="hud-pill">Canvas Active</span>
+        </div>
+        <div class="hud-right">
+          <button id="back-menu-btn" class="btn btn--secondary" type="button">
+            Main Menu
+          </button>
+        </div>
+      </header>
+
+      <div class="canvas-stage">
+        <canvas id="game-canvas" aria-label="Algorithm Maze Canvas"></canvas>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
