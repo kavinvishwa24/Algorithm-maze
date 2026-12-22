@@ -90,11 +90,24 @@ class Maze {
     }
   }
 
-  render(ctx) {
+  render(ctx, elapsedTime = 0) {
     const s = this.cellSize;
 
-    // 1. Pathway floor fill
+    // 1. Pathway floor fill with subtle environmental lighting
     ctx.fillStyle = "#081020";
+    ctx.fillRect(0, 0, this.cols * s, this.rows * s);
+
+    const ambientGrad = ctx.createRadialGradient(
+      (this.cols * s) / 2,
+      (this.rows * s) / 2,
+      40,
+      (this.cols * s) / 2,
+      (this.rows * s) / 2,
+      this.cols * s * 0.65
+    );
+    ambientGrad.addColorStop(0, "rgba(56, 189, 248, 0.06)");
+    ambientGrad.addColorStop(1, "rgba(2, 6, 23, 0.35)");
+    ctx.fillStyle = ambientGrad;
     ctx.fillRect(0, 0, this.cols * s, this.rows * s);
 
     // 2. Subtle cell grid for spatial clarity
@@ -111,14 +124,25 @@ class Maze {
     }
     ctx.stroke();
 
-    // 3. Clearly marked Start & Finish cells
-    this._drawMarker(ctx, this.start.col, this.start.row, "#22c55e", "S");
-    this._drawMarker(ctx, this.finish.col, this.finish.row, "#f59e0b", "F");
+    // 3. Clearly marked Start & Glowing Destination cells
+    this._drawMarker(ctx, this.start.col, this.start.row, "#22c55e", "S", 0);
+    const finishPulse = 0.5 + 0.5 * Math.sin(elapsedTime * 3.5);
+    this._drawMarker(
+      ctx,
+      this.finish.col,
+      this.finish.row,
+      "#f59e0b",
+      "F",
+      finishPulse
+    );
 
-    // 4. Crisp horizontal & vertical maze walls
+    // 4. Neon glowing horizontal & vertical maze walls
+    ctx.save();
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 3;
     ctx.lineCap = "square";
+    ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
+    ctx.shadowBlur = 10;
     ctx.beginPath();
 
     for (let r = 0; r < this.rows; r++) {
@@ -146,13 +170,20 @@ class Maze {
       }
     }
     ctx.stroke();
+    ctx.restore();
   }
 
-  _drawMarker(ctx, col, row, color, label) {
+  _drawMarker(ctx, col, row, color, label, glowIntensity = 0) {
     const s = this.cellSize;
     const x = col * s;
     const y = row * s;
     const pad = 5;
+
+    ctx.save();
+    if (glowIntensity > 0) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12 + glowIntensity * 14;
+    }
 
     ctx.fillStyle = color + "33";
     ctx.fillRect(x + pad, y + pad, s - pad * 2, s - pad * 2);
@@ -160,6 +191,7 @@ class Maze {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.strokeRect(x + pad, y + pad, s - pad * 2, s - pad * 2);
+    ctx.restore();
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = '700 15px "Cascadia Code", Consolas, monospace';

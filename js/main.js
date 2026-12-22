@@ -57,8 +57,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showGame() {
+    mainMenu.classList.remove("screen--active");
     mainMenu.hidden = true;
     gameScreen.hidden = false;
+    requestAnimationFrame(() => gameScreen.classList.add("screen--active"));
     game.start();
     startTimer();
   }
@@ -66,8 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function showMenu() {
     stopTimer();
     game.stop();
+    gameScreen.classList.remove("screen--active");
     gameScreen.hidden = true;
     mainMenu.hidden = false;
+    requestAnimationFrame(() => mainMenu.classList.add("screen--active"));
   }
 
   cmdButtons.forEach((btn) => {

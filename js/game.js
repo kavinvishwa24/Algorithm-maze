@@ -18,6 +18,7 @@ class Game {
     this.rows = this.logicalHeight / this.cellSize;
     this.maze = new Maze(this.cols, this.rows, this.cellSize);
     this.player = { col: this.maze.start.col, row: this.maze.start.row };
+    this.particles = this._createParticles(36);
     this.width = this.logicalWidth;
     this.height = this.logicalHeight;
 
@@ -75,15 +76,50 @@ class Game {
    */
   update(dt) {
     this.elapsedTime += dt;
+    for (const p of this.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = this.logicalWidth;
+      if (p.x > this.logicalWidth) p.x = 0;
+      if (p.y < 0) p.y = this.logicalHeight;
+      if (p.y > this.logicalHeight) p.y = 0;
+    }
   }
 
   /**
-   * Phase 2: render procedural maze with walls, pathways, dead ends, start & finish.
+   * Phase 4: render maze, animated background particles, and player.
    */
   render(ctx) {
     ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
-    this.maze.render(ctx);
+    this.maze.render(ctx, this.elapsedTime);
+    this._renderParticles(ctx);
     this._renderPlayer(ctx);
+  }
+
+  _createParticles(count) {
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      list.push({
+        x: Math.random() * this.logicalWidth,
+        y: Math.random() * this.logicalHeight,
+        vx: (Math.random() - 0.5) * 18,
+        vy: (Math.random() - 0.5) * 18,
+        radius: 1 + Math.random() * 2,
+        alpha: 0.15 + Math.random() * 0.35,
+      });
+    }
+    return list;
+  }
+
+  _renderParticles(ctx) {
+    ctx.save();
+    for (const p of this.particles) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   _renderPlayer(ctx) {

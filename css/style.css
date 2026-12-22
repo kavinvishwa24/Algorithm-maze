@@ -43,6 +43,16 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  opacity: 0;
+  transform: scale(0.99);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+}
+
+.screen.screen--active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
 }
 
 .screen[hidden] {
@@ -340,7 +350,10 @@ body {
 }
 
 .btn--cmd:hover {
-  background: rgba(56, 189, 248, 0.26);
+  background: rgba(56, 189, 248, 0.28);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+  transform: translateY(-1px);
 }
 
 .btn-link {
