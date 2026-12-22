@@ -126,14 +126,31 @@ class Game {
     const s = this.cellSize;
     const cx = this.player.col * s + s / 2;
     const cy = this.player.row * s + s / 2;
-    const radius = s * 0.28;
+    const r = s * 0.28;
 
+    ctx.save();
+    ctx.shadowColor = "rgba(56, 189, 248, 0.85)";
+    ctx.shadowBlur = 12;
+
+    // Outer geometric diamond
     ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - r, cy);
+    ctx.closePath();
+
     ctx.fillStyle = "#38bdf8";
     ctx.fill();
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.strokeStyle = "#f8fafc";
     ctx.stroke();
+
+    // Inner core dot
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.28, 0, Math.PI * 2);
+    ctx.fillStyle = "#081020";
+    ctx.fill();
+    ctx.restore();
   }
 }
