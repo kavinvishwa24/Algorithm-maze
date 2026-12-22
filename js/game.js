@@ -45,6 +45,12 @@ class Game {
     }
   }
 
+  reset() {
+    this.player = { col: this.maze.start.col, row: this.maze.start.row };
+    this.elapsedTime = 0;
+    this.render(this.ctx);
+  }
+
   resize() {
     const rect = this.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;

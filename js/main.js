@@ -5,6 +5,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const mainMenu = document.getElementById("main-menu");
   const gameScreen = document.getElementById("game-screen");
   const startBtn = document.getElementById("start-game-btn");
+  const startLevelBtn = document.getElementById("start-level-btn");
+  const pauseBtn = document.getElementById("pause-btn");
+  const restartBtn = document.getElementById("restart-btn");
   const backBtn = document.getElementById("back-menu-btn");
   const canvas = document.getElementById("game-canvas");
   const timerEl = document.getElementById("hud-timer");
@@ -16,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const commandQueue = [];
   let timerInterval = null;
   let elapsedSeconds = 0;
+  let isPaused = false;
 
   function formatTime(totalSeconds) {
     const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
@@ -39,10 +43,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function startTimer() {
+  function startTimer(reset = false) {
     stopTimer();
-    elapsedSeconds = 0;
-    timerEl.textContent = formatTime(elapsedSeconds);
+    if (reset) {
+      elapsedSeconds = 0;
+      timerEl.textContent = formatTime(elapsedSeconds);
+    }
     timerInterval = setInterval(() => {
       elapsedSeconds += 1;
       timerEl.textContent = formatTime(elapsedSeconds);
@@ -57,21 +63,61 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showGame() {
+    isPaused = false;
+    pauseBtn.textContent = "Pause";
     mainMenu.classList.remove("screen--active");
     mainMenu.hidden = true;
     gameScreen.hidden = false;
     requestAnimationFrame(() => gameScreen.classList.add("screen--active"));
     game.start();
-    startTimer();
+    startTimer(true);
   }
 
   function showMenu() {
+    isPaused = false;
+    pauseBtn.textContent = "Pause";
     stopTimer();
     game.stop();
     gameScreen.classList.remove("screen--active");
     gameScreen.hidden = true;
     mainMenu.hidden = false;
     requestAnimationFrame(() => mainMenu.classList.add("screen--active"));
+  }
+
+  function startLevel() {
+    if (isPaused) {
+      isPaused = false;
+      pauseBtn.textContent = "Pause";
+      game.start();
+      startTimer(false);
+    } else if (!game.isRunning) {
+      game.start();
+      startTimer(false);
+    }
+  }
+
+  function togglePause() {
+    if (isPaused) {
+      isPaused = false;
+      pauseBtn.textContent = "Pause";
+      game.start();
+      startTimer(false);
+    } else {
+      isPaused = true;
+      pauseBtn.textContent = "Resume";
+      game.stop();
+      stopTimer();
+    }
+  }
+
+  function restartLevel() {
+    isPaused = false;
+    pauseBtn.textContent = "Pause";
+    commandQueue.length = 0;
+    renderQueue();
+    game.reset();
+    game.start();
+    startTimer(true);
   }
 
   cmdButtons.forEach((btn) => {
@@ -87,5 +133,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   startBtn.addEventListener("click", showGame);
+  startLevelBtn.addEventListener("click", startLevel);
+  pauseBtn.addEventListener("click", togglePause);
+  restartBtn.addEventListener("click", restartLevel);
   backBtn.addEventListener("click", showMenu);
 });
